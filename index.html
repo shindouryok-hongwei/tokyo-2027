@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个性修炼普及班 · 2027年1月东京站</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F7F5EE',
+            warmCard: '#FCFBF7',
+            inkGreen: '#1E3A2F',
+            inkGreenLight: '#2B5142',
+            warmGold: '#B8860B',
+            goldAccent: '#C59B27',
+            goldSoft: '#FBF5E4',
+            inkText: '#1F2924',
+            mutedText: '#5A6660',
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            serif: ['Noto Serif SC', 'Georgia', 'serif'],
+          },
+          borderRadius: {
+            card: '20px',
+            subcard: '16px',
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(30, 58, 47, 0.08), 0 2px 8px -2px rgba(184, 134, 11, 0.06)',
+            sub: '0 4px 14px -4px rgba(30, 58, 47, 0.05)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtle dot-grid texture over warm ivory background */
+    body {
+      background-color: #F7F5EE;
+      background-image: radial-gradient(rgba(30, 58, 47, 0.11) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #1F2924;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    /* Top accent bar from deep ink-green to warm gold */
+    .top-accent-bar {
+      height: 6px;
+      background: linear-gradient(90deg, #1E3A2F 0%, #2E5A48 52%, #C59B27 100%);
+    }
+
+    /* Smooth tab and modal transitions */
+    .view-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom subtle scrollbar for wide tables on mobile/tablet */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #F2EFE6;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: rgba(30, 58, 47, 0.22);
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(30, 58, 47, 0.36);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#1E3A2F] selection:text-[#F7F5EE]">
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#F7F5EE]/90 border-b border-[#1E3A2F]/10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div
+          class="w-10 h-10 rounded-xl bg-inkGreen text-[#F7F5EE] flex items-center justify-center font-serif text-lg font-bold shadow-sm border border-goldAccent/40 shrink-0"
+          aria-hidden="true"
+        >
+          修
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif text-base sm:text-lg font-bold text-inkGreen truncate">
+            个性修炼普及班
+          </h1>
+          <p class="text-xs text-mutedText hidden sm:block">
+            2027年1月东京站 · 线下五天深度课程
+          </p>
+        </div>
+      </div>
+
+      <!-- View Switcher Buttons -->
+      <nav class="flex items-center gap-2" aria-label="视图切换">
+        <button
+          id="tab-form"
+          type="button"
+          onclick="switchView('form')"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-inkGreen text-[#F7F5EE] shadow-sm cursor-pointer"
+        >
+          <span>学员报名表</span>
+        </button>
+        <button
+          id="tab-admin"
+          type="button"
+          onclick="switchView('admin')"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 bg-warmCard text-inkGreen border border-inkGreen/15 hover:border-goldAccent cursor-pointer"
+        >
+          <span>助教后台</span>
+          <span
+            id="count-badge"
+            class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-semibold bg-goldSoft text-warmGold border border-goldAccent/30"
+          >
+            0
+          </span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Inline Notification Banner (replaces alert/confirm) -->
+  <div id="toast-banner" class="max-w-4xl mx-auto px-4 sm:px-6 pt-4 hidden" role="status" aria-live="polite">
+    <div
+      id="toast-box"
+      class="rounded-2xl px-4 py-3 text-sm flex items-center justify-between gap-3 border shadow-sm"
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="toast-dot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
+        <p id="toast-message" class="font-medium break-words"></p>
+      </div>
+      <button
+        type="button"
+        onclick="hideToast()"
+        class="text-xs opacity-70 hover:opacity-100 px-2 py-1 rounded-lg cursor-pointer shrink-0"
+      >
+        关闭
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- ==================== VIEW 1: STUDENT REGISTRATION FORM ==================== -->
+    <section id="view-form" class="view-panel space-y-6">
+      <!-- Main Course Information Card -->
+      <article class="bg-warmCard rounded-card border border-inkGreen/10 shadow-soft overflow-hidden">
+        <div class="top-accent-bar"></div>
+        <div class="p-5 sm:p-8 space-y-6">
+          <!-- Badges -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-inkGreen text-[#F7F5EE]"
+            >
+              <svg class="w-3.5 h-3.5 text-goldAccent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-11a6 6 0 1112 0c0 5.314-6 11-6 11z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              2027年1月东京站
+            </span>
+            <span
+              class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-goldSoft text-warmGold border border-goldAccent/30"
+            >
+              线下五天深度课程
+            </span>
+          </div>
+
+          <!-- Serif Course Title -->
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkGreen tracking-tight">
+              个性修炼普及班
+            </h2>
+          </div>
+
+          <!-- Quote Block with 4px Left Vertical Gold Border -->
+          <blockquote
+            class="bg-[#F4F0E4]/80 rounded-2xl border-l-4 border-goldAccent px-4 sm:px-6 py-4 space-y-2 text-sm sm:text-[15px] leading-relaxed text-inkText"
+          >
+            <p class="font-semibold text-inkGreen">解读「性格决定命运」背后的原理。</p>
+            <p class="font-semibold text-inkGreen">借事炼性，把生活当课堂。</p>
+            <p class="text-mutedText">
+              从日常的一件事入手，觉察自己的惯常反应，理解彼此的差异，练习在下一次做出新的选择。
+            </p>
+          </blockquote>
+
+          <!-- Two Sub-Cards: 课程安排 & 学费与食宿 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 pt-1">
+            <!-- Sub-Card 1: 课程安排 -->
+            <div class="bg-white rounded-subcard border border-inkGreen/10 p-4 sm:p-5 shadow-sub flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 pb-3 mb-3.5 border-b border-inkGreen/10">
+                  <span class="w-7 h-7 rounded-lg bg-inkGreen/10 text-inkGreen flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <path d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
+                  </span>
+                  <h3 class="font-semibold text-base text-inkGreen">课程安排</h3>
+                </div>
+                <dl class="space-y-2.5 text-sm">
+                  <div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2">
+                    <dt class="text-mutedText shrink-0">地点：</dt>
+                    <dd class="font-medium text-inkText">东京（具体地址另行通知）</dd>
+                  </div>
+                  <div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2">
+                    <dt class="text-mutedText shrink-0">报到：</dt>
+                    <dd class="font-medium text-inkText">
+                      2027年1月5日 19:00（东京时间 / 北京时间 18:00）
+                    </dd>
+                  </div>
+                  <div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2">
+                    <dt class="text-mutedText shrink-0">上课：</dt>
+                    <dd class="font-medium text-inkText">2027年1月6日至10日（线下五天）</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <!-- Sub-Card 2: 学费与食宿 -->
+            <div class="bg-white rounded-subcard border border-inkGreen/10 p-4 sm:p-5 shadow-sub flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 pb-3 mb-3.5 border-b border-inkGreen/10">
+                  <span class="w-7 h-7 rounded-lg bg-goldSoft text-warmGold flex items-center justify-center shrink-0 border border-goldAccent/25">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M19 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                      <rect x="13" y="10" width="8" height="4" rx="1" />
+                    </svg>
+                  </span>
+                  <h3 class="font-semibold text-base text-inkGreen">学费与食宿</h3>
+                </div>
+                <dl class="space-y-2.5 text-sm">
+                  <div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2">
+                    <dt class="text-mutedText shrink-0">首次参加：</dt>
+                    <dd class="text-inkText">
+                      <span class="font-bold text-warmGold">人民币10,000元 / 人</span>，
+                      <span class="font-semibold text-inkGreen">报到时现场交现金</span>
+                    </dd>
+                  </div>
+                  <div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2">
+                    <dt class="text-mutedText shrink-0">老学员复训：</dt>
+                    <dd class="font-bold text-inkGreen">免学费</dd>
+                  </div>
+                  <div class="pt-2 border-t border-dashed border-inkGreen/10 text-xs sm:text-sm text-mutedText">
+                    课程期间用餐免费，交通和住宿费用自理。
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Registration Form Card -->
+      <article class="bg-warmCard rounded-card border border-inkGreen/10 shadow-soft p-5 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-inkGreen/10">
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-inkGreen">填写报名信息</h2>
+            <p class="text-xs sm:text-sm text-mutedText mt-1">
+              请如实填写联系方式与参训确认，便于助教为您预留席位与发送行前通知。
+            </p>
+          </div>
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-inkGreen/8 text-inkGreen border border-inkGreen/15 shrink-0"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-goldAccent"></span>
+            本地存储 · 导出 CSV
+          </span>
+        </div>
+
+        <!-- Submission Receipt Banner (Shown after submitting) -->
+        <div
+          id="receipt-box"
+          class="hidden rounded-2xl bg-goldSoft/80 border border-goldAccent/40 p-4 sm:p-5 space-y-2"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-warmGold">
+              报名信息已记录 · 回执凭证
+            </span>
+            <span
+              id="receipt-code"
+              class="font-mono text-sm font-bold px-2.5 py-0.5 rounded-lg bg-inkGreen text-[#F7F5EE]"
+            ></span>
+          </div>
+          <p id="receipt-summary" class="text-sm text-inkText leading-relaxed"></p>
+          <div class="pt-1 flex flex-wrap items-center gap-3 text-xs text-mutedText">
+            <span>提交后，请等待助教确认席位。</span>
+            <button
+              type="button"
+              onclick="switchView('admin')"
+              class="text-inkGreen font-semibold underline underline-offset-2 hover:text-warmGold cursor-pointer"
+            >
+              前往助教后台查看 →
+            </button>
+          </div>
+        </div>
+
+        <form id="registration-form" onsubmit="handleFormSubmit(event)" class="space-y-5" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <!-- 学员姓名 -->
+            <div>
+              <label for="fullName" class="block text-sm font-medium text-inkText mb-1.5">
+                学员姓名 <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="fullName"
+                name="fullName"
+                type="text"
+                required
+                placeholder="请输入真实姓名"
+                class="w-full rounded-xl bg-white border border-inkGreen/15 px-3.5 py-2.5 text-sm text-inkText placeholder:text-mutedText/60 focus:outline-none focus:border-inkGreen focus:ring-2 focus:ring-inkGreen/15 transition"
+              />
+              <p data-error-for="fullName" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <!-- 所在城市 -->
+            <div>
+              <label for="city" class="block text-sm font-medium text-inkText mb-1.5">
+                所在城市 <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="city"
+                name="city"
+                type="text"
+                required
+                placeholder="例如：上海 / 北京 / 东京 / 新加坡"
+                class="w-full rounded-xl bg-white border border-inkGreen/15 px-3.5 py-2.5 text-sm text-inkText placeholder:text-mutedText/60 focus:outline-none focus:border-inkGreen focus:ring-2 focus:ring-inkGreen/15 transition"
+              />
+              <p data-error-for="city" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <!-- 手机号码 -->
+            <div>
+              <label for="phone" class="block text-sm font-medium text-inkText mb-1.5">
+                手机号码 <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                required
+                placeholder="+86 13800138000 或 +81 9012345678"
+                class="w-full rounded-xl bg-white border border-inkGreen/15 px-3.5 py-2.5 text-sm text-inkText placeholder:text-mutedText/60 focus:outline-none focus:border-inkGreen focus:ring-2 focus:ring-inkGreen/15 transition"
+              />
+              <p class="text-xs text-mutedText mt-1">
+                请含国家区号，例如：+86 13800138000 或 +81 9012345678
+              </p>
+              <p data-error-for="phone" class="hidden text-xs text-red-600 mt-0.5"></p>
+            </div>
+
+            <!-- 电子邮箱 -->
+            <div>
+              <label for="email" class="block text-sm font-medium text-inkText mb-1.5">
+                电子邮箱 <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="name@example.com"
+                class="w-full rounded-xl bg-white border border-inkGreen/15 px-3.5 py-2.5 text-sm text-inkText placeholder:text-mutedText/60 focus:outline-none focus:border-inkGreen focus:ring-2 focus:ring-inkGreen/15 transition"
+              />
+              <p class="text-xs text-mutedText mt-1">用于接收具体地址及报到通知</p>
+              <p data-error-for="email" class="hidden text-xs text-red-600 mt-0.5"></p>
+            </div>
+          </div>
+
+          <!-- 其他联系 -->
+          <div>
+            <label for="otherContact" class="block text-sm font-medium text-inkText mb-1.5">
+              其他联系 <span class="text-xs font-normal text-mutedText">（选填）</span>
+            </label>
+            <input
+              id="otherContact"
+              name="otherContact"
+              type="text"
+              placeholder="如微信、Telegram、WhatsApp 等，可注明账号或 ID"
+              class="w-full rounded-xl bg-white border border-inkGreen/15 px-3.5 py-2.5 text-sm text-inkText placeholder:text-mutedText/60 focus:outline-none focus:border-inkGreen focus:ring-2 focus:ring-inkGreen/15 transition"
+            />
+          </div>
+
+          <!-- 报名类型 -->
+          <div>
+            <span class="block text-sm font-medium text-inkText mb-2">
+              报名类型 <span class="text-red-600">*</span>
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label
+                class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-inkGreen/15 hover:border-goldAccent cursor-pointer transition has-[:checked]:border-inkGreen has-[:checked]:bg-goldSoft/40"
+              >
+                <input
+                  type="radio"
+                  name="registrationType"
+                  value="首次参加（人民币 10,000 元/人，现场交现金）"
+                  checked
+                  class="mt-0.5 accent-[#1E3A2F] w-4 h-4 cursor-pointer"
+                />
+                <div class="text-sm">
+                  <div class="font-semibold text-inkText">首次参加</div>
+                  <div class="text-xs text-warmGold font-semibold mt-0.5">
+                    人民币 10,000 元/人，报到时现场交现金
+                  </div>
+                </div>
+              </label>
+
+              <label
+                class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-inkGreen/15 hover:border-goldAccent cursor-pointer transition has-[:checked]:border-inkGreen has-[:checked]:bg-goldSoft/40"
+              >
+                <input
+                  type="radio"
+                  name="registrationType"
+                  value="老学员复训（免学费）"
+                  class="mt-0.5 accent-[#1E3A2F] w-4 h-4 cursor-pointer"
+                />
+                <div class="text-sm">
+                  <div class="font-semibold text-inkText">老学员复训</div>
+                  <div class="text-xs text-inkGreen font-semibold mt-0.5">
+                    免学费
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- 全程参训确认 -->
+          <div class="rounded-xl bg-white border border-inkGreen/15 p-3.5 sm:p-4">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input
+                id="fullAttendance"
+                name="fullAttendance"
+                type="checkbox"
+                required
+                class="mt-0.5 accent-[#1E3A2F] w-4 h-4 rounded cursor-pointer shrink-0"
+              />
+              <span class="text-sm text-inkText leading-relaxed">
+                <span class="text-red-600 font-semibold">*</span>
+                确认 2027年1月5日 19:00 前报到并全程参加 1月6日至10日课程
+              </span>
+            </label>
+            <p data-error-for="fullAttendance" class="hidden text-xs text-red-600 mt-1.5 pl-7"></p>
+          </div>
+
+          <!-- 期待事项 -->
+          <div>
+            <label for="expectations" class="block text-sm font-medium text-inkText mb-1.5">
+              期待事项 <span class="text-xs font-normal text-mutedText">（选填）</span>
+            </label>
+            <textarea
+              id="expectations"
+              name="expectations"
+              rows="3"
+              placeholder="欢迎分享您对本次课程的期待、想深入觉察的课题，或需助教提前了解的事项"
+              class="w-full rounded-xl bg-white border border-inkGreen/15 px-3.5 py-2.5 text-sm text-inkText placeholder:text-mutedText/60 focus:outline-none focus:border-inkGreen focus:ring-2 focus:ring-inkGreen/15 transition"
+            ></textarea>
+          </div>
+
+          <!-- Notice & Submit Button -->
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-inkGreen/10">
+            <p class="text-xs sm:text-sm text-mutedText leading-relaxed">
+              提交后，请等待助教确认席位。报名信息仅用于本期课程报名及相关服务。
+            </p>
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-inkGreen hover:bg-inkGreenLight text-[#F7F5EE] font-semibold text-sm shadow-sm border border-goldAccent/30 transition cursor-pointer shrink-0"
+            >
+              提交报名申请
+            </button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <!-- ==================== VIEW 2: ASSISTANT BACK-OFFICE ==================== -->
+    <section id="view-admin" class="view-panel hidden space-y-6">
+      <!-- Back-Office Header & Actions Card -->
+      <article class="bg-warmCard rounded-card border border-inkGreen/10 shadow-soft overflow-hidden">
+        <div class="top-accent-bar"></div>
+        <div class="p-5 sm:p-7 space-y-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-inkGreen/10">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-inkGreen">助教管理后台</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-goldSoft text-warmGold border border-goldAccent/30">
+                  2027年1月东京站
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-mutedText mt-1">
+                核对学员报名信息、更新席位确认状态，并可随时导出带 BOM 的 UTF-8 CSV 导入飞书 / Lark 多维表格。
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onclick="exportCSV()"
+                class="px-4 py-2.5 rounded-xl bg-inkGreen hover:bg-inkGreenLight text-[#F7F5EE] text-sm font-semibold shadow-sm border border-goldAccent/35 flex items-center gap-2 transition cursor-pointer"
+              >
+                <svg class="w-4 h-4 text-goldAccent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                </svg>
+                <span>导出 CSV</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="insertSampleData()"
+                class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-goldSoft/50 text-inkGreen text-xs sm:text-sm font-medium border border-inkGreen/15 transition cursor-pointer"
+              >
+                填充示例数据
+              </button>
+
+              <button
+                id="clear-all-btn"
+                type="button"
+                onclick="handleClearAllClick()"
+                class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-red-50 text-red-700 text-xs sm:text-sm font-medium border border-red-200 transition cursor-pointer"
+              >
+                清空记录
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Stats Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-subcard border border-inkGreen/10 p-4 shadow-sub">
+              <p class="text-xs text-mutedText">总报名人数</p>
+              <p id="stat-total" class="text-2xl sm:text-3xl font-bold text-inkGreen mt-1">0</p>
+              <p class="text-[11px] text-mutedText mt-1">含待确认与已确认</p>
+            </div>
+
+            <div class="bg-white rounded-subcard border border-inkGreen/10 p-4 shadow-sub">
+              <p class="text-xs text-mutedText">首次参训人数</p>
+              <p id="stat-first" class="text-2xl sm:text-3xl font-bold text-warmGold mt-1">0</p>
+              <p class="text-[11px] text-mutedText mt-1">人民币 10,000 元/人</p>
+            </div>
+
+            <div class="bg-white rounded-subcard border border-inkGreen/10 p-4 shadow-sub">
+              <p class="text-xs text-mutedText">老学员复训人数</p>
+              <p id="stat-returning" class="text-2xl sm:text-3xl font-bold text-inkGreen mt-1">0</p>
+              <p class="text-[11px] text-mutedText mt-1">免学费</p>
+            </div>
+
+            <div class="bg-white rounded-subcard border border-goldAccent/30 bg-goldSoft/25 p-4 shadow-sub">
+              <p class="text-xs text-mutedText">预计现金总额</p>
+              <p id="stat-cash" class="text-xl sm:text-2xl font-bold text-inkGreen mt-1">¥0</p>
+              <p class="text-[11px] text-warmGold font-medium mt-1">报到现场交现金（非取消）</p>
+            </div>
+          </div>
+
+          <!-- Filter & Search Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="状态筛选">
+              <button
+                type="button"
+                data-filter="全部"
+                onclick="setStatusFilter('全部')"
+                class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-inkGreen text-[#F7F5EE] cursor-pointer"
+              >
+                全部
+              </button>
+              <button
+                type="button"
+                data-filter="待确认"
+                onclick="setStatusFilter('待确认')"
+                class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-inkText border border-inkGreen/15 hover:border-goldAccent cursor-pointer"
+              >
+                待确认
+              </button>
+              <button
+                type="button"
+                data-filter="已联系"
+                onclick="setStatusFilter('已联系')"
+                class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-inkText border border-inkGreen/15 hover:border-goldAccent cursor-pointer"
+              >
+                已联系
+              </button>
+              <button
+                type="button"
+                data-filter="已确认席位"
+                onclick="setStatusFilter('已确认席位')"
+                class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-inkText border border-inkGreen/15 hover:border-goldAccent cursor-pointer"
+              >
+                已确认席位
+              </button>
+              <button
+                type="button"
+                data-filter="已取消"
+                onclick="setStatusFilter('已取消')"
+                class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-inkText border border-inkGreen/15 hover:border-goldAccent cursor-pointer"
+              >
+                已取消
+              </button>
+            </div>
+
+            <div class="w-full sm:w-64">
+              <input
+                id="search-input"
+                type="search"
+                oninput="renderAdminTable()"
+                placeholder="搜索回执号 / 姓名 / 手机 / 城市"
+                class="w-full rounded-xl bg-white border border-inkGreen/15 px-3 py-1.5 text-xs sm:text-sm text-inkText placeholder:text-mutedText/60 focus:outline-none focus:border-inkGreen"
+              />
+            </div>
+          </div>
+
+          <!-- Registrations Table -->
+          <div class="bg-white rounded-subcard border border-inkGreen/10 overflow-hidden shadow-sub">
+            <div class="table-scroll overflow-x-auto">
+              <table class="min-w-full divide-y divide-inkGreen/10 text-left text-xs sm:text-sm">
+                <thead class="bg-[#F4F0E4]/80 text-inkGreen font-semibold">
+                  <tr>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">回执编号</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">学员姓名</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">手机 / 邮箱</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">其他联系</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">所在城市</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">报名类型</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">全程参训</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">期待事项</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">提交时间</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap">跟进状态</th>
+                    <th scope="col" class="py-3 px-3.5 whitespace-nowrap text-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-table-body" class="divide-y divide-inkGreen/10 text-inkText">
+                  <!-- Populated dynamically via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden py-12 px-4 text-center space-y-2">
+              <p class="font-serif text-base font-semibold text-inkGreen">暂无符合条件的报名记录</p>
+              <p class="text-xs sm:text-sm text-mutedText">
+                学员提交报名后会显示在此处；您也可以点击上方「填充示例数据」体验后台与 CSV 导出。
+              </p>
+            </div>
+          </div>
+
+          <!-- Lark Import Tip -->
+          <div class="rounded-2xl bg-[#F4F0E4]/70 border border-inkGreen/10 px-4 py-3 text-xs text-mutedText leading-relaxed">
+            <strong class="text-inkGreen">助教导入 Lark 提示：</strong>
+            点击「导出 CSV」下载的文件已附带 UTF-8 BOM 编码，在 Excel 或飞书 / Lark 多维表格中打开/导入中文不会出现乱码。
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center text-xs text-mutedText">
+    个性修炼普及班 · 2027年1月东京站（2027年1月5日 19:00 报到 · 1月6日至10日上课）
+  </footer>
+
+  <script>
+    // Storage key and constants
+    const STORAGE_KEY = 'tokyo_2027_workshop_registrations_v1';
+    const FEE_FIRST_TIME = 10000;
+    const STATUS_OPTIONS = ['待确认', '已联系', '已确认席位', '已取消'];
+
+    // Application state
+    let currentFilter = '全部';
+    let pendingClearConfirm = false;
+    let clearConfirmTimer = null;
+    let toastTimer = null;
+
+    /**
+     * Safely load registrations from localStorage.
+     */
+    function loadRegistrations() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error('Failed to read localStorage:', err);
+        showToast('读取本地报名数据时出现异常，已使用空列表。', 'error');
+        return [];
+      }
+    }
+
+    /**
+     * Safely save registrations to localStorage and refresh UI counters.
+     */
+    function saveRegistrations(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        updateBadgeCount(list.length);
+      } catch (err) {
+        console.error('Failed to save to localStorage:', err);
+        showToast('本地存储空间不足或受限，数据未能保存。', 'error');
+      }
+    }
+
+    /**
+     * Generate a unique-looking receipt ID in TK2027-XXXX format.
+     */
+    function generateReceiptId(existingList) {
+      const used = new Set(existingList.map((item) => item.receiptId));
+      let code = '';
+      let guard = 0;
+      do {
+        const num = Math.floor(1000 + Math.random() * 9000);
+        code = `TK2027-${num}`;
+        guard += 1;
+      } while (used.has(code) && guard < 50);
+      return code;
+    }
+
+    /**
+     * Format current time for display and export.
+     */
+    function formatTimestamp(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, '0');
+      const yyyy = date.getFullYear();
+      const mm = pad(date.getMonth() + 1);
+      const dd = pad(date.getDate());
+      const hh = pad(date.getHours());
+      const min = pad(date.getMinutes());
+      const ss = pad(date.getSeconds());
+      return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
+    }
+
+    /**
+     * Escape HTML entities to prevent XSS when rendering user inputs.
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Display non-blocking inline notification banner.
+     */
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toast-banner');
+      const box = document.getElementById('toast-box');
+      const dot = document.getElementById('toast-dot');
+      const msg = document.getElementById('toast-message');
+
+      if (!banner || !box || !dot || !msg) return;
+
+      msg.textContent = message;
+      box.className = 'rounded-2xl px-4 py-3 text-sm flex items-center justify-between gap-3 border shadow-sm';
+      dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+
+      if (type === 'error') {
+        box.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+        dot.classList.add('bg-red-600');
+      } else if (type === 'warn') {
+        box.classList.add('bg-goldSoft', 'border-goldAccent/40', 'text-inkGreen');
+        dot.classList.add('bg-warmGold');
+      } else {
+        box.classList.add('bg-white', 'border-inkGreen/20', 'text-inkGreen');
+        dot.classList.add('bg-inkGreen');
+      }
+
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        hideToast();
+      }, 4500);
+    }
+
+    /**
+     * Hide notification banner.
+     */
+    function hideToast() {
+      const banner = document.getElementById('toast-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    /**
+     * Update header count badge.
+     */
+    function updateBadgeCount(count) {
+      const badge = document.getElementById('count-badge');
+      if (badge) badge.textContent = String(count);
+    }
+
+    /**
+     * Switch between 'form' and 'admin' views.
+     */
+    function switchView(viewName) {
+      const formView = document.getElementById('view-form');
+      const adminView = document.getElementById('view-admin');
+      const tabForm = document.getElementById('tab-form');
+      const tabAdmin = document.getElementById('tab-admin');
+
+      if (viewName === 'admin') {
+        formView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+
+        tabAdmin.className =
+          'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 bg-inkGreen text-[#F7F5EE] shadow-sm cursor-pointer';
+        tabForm.className =
+          'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-warmCard text-inkGreen border border-inkGreen/15 hover:border-goldAccent cursor-pointer';
+
+        renderAdminTable();
+      } else {
+        adminView.classList.add('hidden');
+        formView.classList.remove('hidden');
+
+        tabForm.className =
+          'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-inkGreen text-[#F7F5EE] shadow-sm cursor-pointer';
+        tabAdmin.className =
+          'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 bg-warmCard text-inkGreen border border-inkGreen/15 hover:border-goldAccent cursor-pointer';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Helper to set or clear field error messages.
+     */
+    function setFieldError(fieldName, message) {
+      const el = document.querySelector(`[data-error-for="${fieldName}"]`);
+      if (!el) return;
+      if (message) {
+        el.textContent = message;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Validate and submit the registration form.
+     */
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      hideToast();
+
+      const form = event.target;
+      const fullName = form.fullName.value.trim();
+      const city = form.city.value.trim();
+      const phone = form.phone.value.trim();
+      const email = form.email.value.trim();
+      const otherContact = form.otherContact.value.trim();
+      const registrationType = form.registrationType.value;
+      const fullAttendance = form.fullAttendance.checked;
+      const expectations = form.expectations.value.trim();
+
+      let isValid = true;
+      ['fullName', 'city', 'phone', 'email', 'fullAttendance'].forEach((k) => setFieldError(k, ''));
+
+      if (!fullName) {
+        setFieldError('fullName', '请填写学员姓名。');
+        isValid = false;
+      }
+      if (!city) {
+        setFieldError('city', '请填写所在城市。');
+        isValid = false;
+      }
+      if (!phone || phone.length < 6) {
+        setFieldError('phone', '请填写含国家区号的手机号码。');
+        isValid = false;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFieldError('email', '请填写有效的电子邮箱地址。');
+        isValid = false;
+      }
+      if (!fullAttendance) {
+        setFieldError('fullAttendance', '请勾选确认报到时间与全程参训。');
+        isValid = false;
+      }
+
+      if (!isValid) {
+        showToast('请先完善带 * 号的必填报名信息。', 'error');
+        return;
+      }
+
+      try {
+        const list = loadRegistrations();
+        const receiptId = generateReceiptId(list);
+        const isFirstTime = registrationType.startsWith('首次参加');
+        const feeAmount = isFirstTime ? FEE_FIRST_TIME : 0;
+
+        const record = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          receiptId,
+          fullName,
+          phone,
+          email,
+          otherContact,
+          city,
+          registrationType,
+          feeAmount,
+          fullAttendance: '已确认（1月5日19:00前报到并全程参加1月6日至10日）',
+          expectations,
+          submittedAt: formatTimestamp(new Date()),
+          status: '待确认',
+        };
+
+        list.unshift(record);
+        saveRegistrations(list);
+
+        // Show receipt confirmation box
+        const receiptBox = document.getElementById('receipt-box');
+        const receiptCode = document.getElementById('receipt-code');
+        const receiptSummary = document.getElementById('receipt-summary');
+
+        receiptCode.textContent = receiptId;
+        receiptSummary.textContent = `${fullName}（${city}）您好，您的报名已记录。报名类型：${registrationType}。提交后，请等待助教确认席位。报名信息仅用于本期课程报名及相关服务。`;
+        receiptBox.classList.remove('hidden');
+
+        form.reset();
+        // Restore default radio checked state cleanly
+        const firstRadio = form.querySelector('input[name="registrationType"]');
+        if (firstRadio) firstRadio.checked = true;
+
+        showToast(`报名已提交！回执编号为 ${receiptId}，请等待助教确认席位。`, 'success');
+        receiptBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        console.error('Submit error:', err);
+        showToast('提交过程中发生意外错误，请重试。', 'error');
+      }
+    }
+
+    /**
+     * Update status filter in assistant back-office.
+     */
+    function setStatusFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-filter') === filter;
+        btn.className = active
+          ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-inkGreen text-[#F7F5EE] cursor-pointer'
+          : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-inkText border border-inkGreen/15 hover:border-goldAccent cursor-pointer';
+      });
+      renderAdminTable();
+    }
+
+    /**
+     * Update summary stats and render table rows.
+     */
+    function renderAdminTable() {
+      const list = loadRegistrations();
+      updateBadgeCount(list.length);
+
+      // Summary calculations
+      const totalCount = list.length;
+      const firstCount = list.filter((item) => String(item.registrationType).startsWith('首次参加')).length;
+      const returningCount = list.filter((item) => !String(item.registrationType).startsWith('首次参加')).length;
+      const estimatedCash = list
+        .filter((item) => String(item.registrationType).startsWith('首次参加') && item.status !== '已取消')
+        .reduce((sum, item) => sum + (Number(item.feeAmount) || FEE_FIRST_TIME), 0);
+
+      document.getElementById('stat-total').textContent = String(totalCount);
+      document.getElementById('stat-first').textContent = String(firstCount);
+      document.getElementById('stat-returning').textContent = String(returningCount);
+      document.getElementById('stat-cash').textContent = `¥${estimatedCash.toLocaleString('zh-CN')}`;
+
+      // Filter and search
+      const keyword = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const filtered = list.filter((item) => {
+        const matchesStatus = currentFilter === '全部' || item.status === currentFilter;
+        const matchesSearch =
+          !keyword ||
+          [item.receiptId, item.fullName, item.phone, item.email, item.city, item.otherContact]
+            .some((val) => String(val || '').toLowerCase().includes(keyword));
+        return matchesStatus && matchesSearch;
+      });
+
+      const tbody = document.getElementById('admin-table-body');
+      const emptyState = document.getElementById('empty-state');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      filtered.forEach((item) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#FAF7EE] transition-colors align-top';
+
+        const isFirst = String(item.registrationType).startsWith('首次参加');
+        const typeBadge = isFirst
+          ? '<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-goldSoft text-warmGold border border-goldAccent/30">首次 · ¥10,000现金</span>'
+          : '<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-inkGreen/10 text-inkGreen">老学员 · 免学费</span>';
+
+        const statusOptionsHtml = STATUS_OPTIONS.map(
+          (st) => `<option value="${escapeHtml(st)}" ${item.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`
+        ).join('');
+
+        tr.innerHTML = `
+          <td class="py-3 px-3.5 font-mono text-xs font-semibold text-inkGreen whitespace-nowrap">${escapeHtml(item.receiptId)}</td>
+          <td class="py-3 px-3.5 font-semibold text-inkText whitespace-nowrap">${escapeHtml(item.fullName)}</td>
+          <td class="py-3 px-3.5 whitespace-nowrap">
+            <div class="text-xs font-medium text-inkText">${escapeHtml(item.phone)}</div>
+            <div class="text-xs text-mutedText">${escapeHtml(item.email)}</div>
+          </td>
+          <td class="py-3 px-3.5 text-xs text-mutedText max-w-[150px] break-words">${escapeHtml(item.otherContact || '—')}</td>
+          <td class="py-3 px-3.5 text-xs font-medium text-inkText whitespace-nowrap">${escapeHtml(item.city)}</td>
+          <td class="py-3 px-3.5 whitespace-nowrap">${typeBadge}</td>
+          <td class="py-3 px-3.5 text-xs text-inkGreen font-medium whitespace-nowrap">已确认全程</td>
+          <td class="py-3 px-3.5 text-xs text-mutedText max-w-[180px] break-words">${escapeHtml(item.expectations || '—')}</td>
+          <td class="py-3 px-3.5 text-xs text-mutedText whitespace-nowrap">${escapeHtml(item.submittedAt)}</td>
+          <td class="py-3 px-3.5 whitespace-nowrap">
+            <select
+              aria-label="更新 ${escapeHtml(item.fullName)} 的跟进状态"
+              onchange="updateRecordStatus('${escapeHtml(item.id)}', this.value)"
+              class="rounded-lg bg-white border border-inkGreen/20 px-2 py-1 text-xs font-medium text-inkText focus:outline-none focus:border-inkGreen cursor-pointer"
+            >
+              ${statusOptionsHtml}
+            </select>
+          </td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap">
+            <button
+              type="button"
+              onclick="deleteRecord('${escapeHtml(item.id)}')"
+              class="px-2.5 py-1 rounded-lg text-xs font-medium text-red-700 hover:bg-red-50 border border-transparent hover:border-red-200 transition cursor-pointer"
+            >
+              删除
+            </button>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * Update status of a single record.
+     */
+    function updateRecordStatus(id, newStatus) {
+      const list = loadRegistrations();
+      const idx = list.findIndex((item) => item.id === id);
+      if (idx === -1) return;
+      list[idx].status = newStatus;
+      saveRegistrations(list);
+      renderAdminTable();
+      showToast(`已将 ${list[idx].fullName}（${list[idx].receiptId}）的状态更新为「${newStatus}」。`, 'success');
+    }
+
+    /**
+     * Delete a single record.
+     */
+    function deleteRecord(id) {
+      const list = loadRegistrations();
+      const target = list.find((item) => item.id === id);
+      if (!target) return;
+      const next = list.filter((item) => item.id !== id);
+      saveRegistrations(next);
+      renderAdminTable();
+      showToast(`已删除记录：${target.fullName}（${target.receiptId}）。`, 'warn');
+    }
+
+    /**
+     * Two-click confirmation for clearing all records (avoids confirm()).
+     */
+    function handleClearAllClick() {
+      const btn = document.getElementById('clear-all-btn');
+      if (!pendingClearConfirm) {
+        pendingClearConfirm = true;
+        btn.textContent = '再点一次确认清空';
+        btn.classList.add('bg-red-100', 'font-semibold');
+        showToast('请再次点击「再点一次确认清空」以清空所有本地报名记录。', 'warn');
+
+        clearConfirmTimer = setTimeout(() => {
+          pendingClearConfirm = false;
+          btn.textContent = '清空记录';
+          btn.classList.remove('bg-red-100', 'font-semibold');
+        }, 4000);
+        return;
+      }
+
+      clearTimeout(clearConfirmTimer);
+      pendingClearConfirm = false;
+      btn.textContent = '清空记录';
+      btn.classList.remove('bg-red-100', 'font-semibold');
+
+      saveRegistrations([]);
+      renderAdminTable();
+      showToast('已清空全部本地报名记录。', 'warn');
+    }
+
+    /**
+     * Insert sample records for testing and CSV preview.
+     */
+    function insertSampleData() {
+      const list = loadRegistrations();
+      const samples = [
+        {
+          id: `sample-1-${Date.now()}`,
+          receiptId: generateReceiptId(list),
+          fullName: '林致远',
+          phone: '+86 13800138000',
+          email: 'lin.zhiyuan@example.com',
+          otherContact: '微信：linzy_tokyo',
+          city: '上海',
+          registrationType: '首次参加（人民币 10,000 元/人，现场交现金）',
+          feeAmount: FEE_FIRST_TIME,
+          fullAttendance: '已确认（1月5日19:00前报到并全程参加1月6日至10日）',
+          expectations: '希望在高压决策场景中觉察惯常反应，练习更稳妥的回应方式。',
+          submittedAt: '2026-11-27 14:20:00',
+          status: '待确认',
+        },
+        {
+          id: `sample-2-${Date.now()}`,
+          receiptId: generateReceiptId(list),
+          fullName: '佐藤美咲',
+          phone: '+81 9012345678',
+          email: 'misaki.sato@example.jp',
+          otherContact: 'LINE / 微信：misaki_jp',
+          city: '东京',
+          registrationType: '老学员复训（免学费）',
+          feeAmount: 0,
+          fullAttendance: '已确认（1月5日19:00前报到并全程参加1月6日至10日）',
+          expectations: '复训深化日常借事炼性，协助东京线下会务沟通。',
+          submittedAt: '2026-11-27 16:05:00',
+          status: '已确认席位',
+        },
+      ];
+
+      const merged = [...samples, ...list];
+      saveRegistrations(merged);
+      renderAdminTable();
+      showToast('已填充 2 条示例报名记录，可测试状态更新与导出 CSV。', 'success');
+    }
+
+    /**
+     * Escape a single CSV cell value properly.
+     */
+    function csvCell(value) {
+      const str = String(value ?? '').replace(/\r?\n/g, ' ');
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    /**
+     * Export registrations as a UTF-8 with BOM CSV file for Excel / Lark import.
+     */
+    function exportCSV() {
+      const list = loadRegistrations();
+      if (list.length === 0) {
+        showToast('当前没有可导出的报名记录。', 'warn');
+        return;
+      }
+
+      try {
+        const headers = [
+          '回执编号',
+          '学员姓名',
+          '手机号码',
+          '电子邮箱',
+          '其他联系',
+          '所在城市',
+          '报名类型',
+          '应缴金额（元）',
+          '全程参训确认',
+          '期待事项',
+          '提交时间',
+          '跟进状态',
+        ];
+
+        const rows = list.map((item) => [
+          csvCell(item.receiptId),
+          csvCell(item.fullName),
+          csvCell(item.phone),
+          csvCell(item.email),
+          csvCell(item.otherContact || ''),
+          csvCell(item.city),
+          csvCell(item.registrationType),
+          csvCell(Number(item.feeAmount) || 0),
+          csvCell(item.fullAttendance),
+          csvCell(item.expectations || ''),
+          csvCell(item.submittedAt),
+          csvCell(item.status || '待确认'),
+        ]);
+
+        // Prepend UTF-8 BOM (\uFEFF) so Excel and Lark/Feishu recognize Chinese characters cleanly
+        const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        const dateTag = formatTimestamp(new Date()).slice(0, 10).replace(/-/g, '');
+        link.href = url;
+        link.download = `个性修炼普及班_2027年1月东京站_报名名单_${dateTag}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast(`已导出 ${list.length} 条报名记录（UTF-8 BOM CSV）。`, 'success');
+      } catch (err) {
+        console.error('CSV export error:', err);
+        showToast('导出 CSV 失败，请稍后重试。', 'error');
+      }
+    }
+
+    // Initialize badge count and table on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const initial = loadRegistrations();
+      updateBadgeCount(initial.length);
+      renderAdminTable();
+    });
+  </script>
+</body>
+</html>
