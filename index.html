@@ -285,7 +285,7 @@
             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-inkGreen/8 text-inkGreen border border-inkGreen/15 shrink-0"
           >
             <span class="w-1.5 h-1.5 rounded-full bg-goldAccent"></span>
-            本地存储 · 导出 CSV
+            本地存储 · Lark 同步
           </span>
         </div>
 
@@ -670,8 +670,9 @@
   </footer>
 
   <script>
-    // Storage key and constants
+    // Storage key, Lark Webhook URL, and constants
     const STORAGE_KEY = 'tokyo_2027_workshop_registrations_v1';
+    const LARK_WEBHOOK_URL = ''; // 在此处填入你的 Lark 多维表格 Webhook 触发器 URL
     const FEE_FIRST_TIME = 10000;
     const STATUS_OPTIONS = ['待确认', '已联系', '已确认席位', '已取消'];
 
@@ -707,6 +708,46 @@
       } catch (err) {
         console.error('Failed to save to localStorage:', err);
         showToast('本地存储空间不足或受限，数据未能保存。', 'error');
+      }
+    }
+
+    /**
+     * Push a registration record (12 fields) to Lark Base Webhook if configured.
+     */
+    async function pushToLarkWebhook(record) {
+      const url = String(LARK_WEBHOOK_URL || '').trim();
+      if (!url) {
+        return { skipped: true };
+      }
+
+      const payload = {
+        receiptId: record.receiptId,
+        fullName: record.fullName,
+        phone: record.phone,
+        email: record.email,
+        otherContact: record.otherContact || '',
+        city: record.city,
+        registrationType: record.registrationType,
+        feeAmount: Number(record.feeAmount) || 0,
+        fullAttendance: record.fullAttendance,
+        expectations: record.expectations || '',
+        submittedAt: record.submittedAt,
+        status: record.status || '待确认',
+      };
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return { ok: true };
+      } catch (err) {
+        console.error('Lark Webhook push failed:', err);
+        return { ok: false, error: err };
       }
     }
 
@@ -863,7 +904,7 @@
     /**
      * Validate and submit the registration form.
      */
-    function handleFormSubmit(event) {
+    async function handleFormSubmit(event) {
       event.preventDefault();
       hideToast();
 
@@ -945,7 +986,15 @@
         const firstRadio = form.querySelector('input[name="registrationType"]');
         if (firstRadio) firstRadio.checked = true;
 
-        showToast(`报名已提交！回执编号为 ${receiptId}，请等待助教确认席位。`, 'success');
+        const webhookResult = await pushToLarkWebhook(record);
+        if (webhookResult.ok) {
+          showToast(`报名已提交并同步至 Lark！回执编号为 ${receiptId}，请等待助教确认席位。`, 'success');
+        } else if (webhookResult.skipped) {
+          showToast(`报名已提交！回执编号为 ${receiptId}（尚未配置 Lark Webhook 地址，已保存在本地）。`, 'success');
+        } else {
+          showToast(`报名已提交到本地！回执编号为 ${receiptId}，但 Lark 同步失败，请稍后导出 CSV 核对。`, 'warn');
+        }
+
         receiptBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (err) {
         console.error('Submit error:', err);
