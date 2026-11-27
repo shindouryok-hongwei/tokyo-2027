@@ -127,7 +127,7 @@
           id="tab-admin"
           type="button"
           onclick="switchView('admin')"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 bg-warmCard text-inkGreen border border-inkGreen/15 hover:border-goldAccent cursor-pointer"
+          class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 bg-warmCard text-inkGreen border border-inkGreen/15 hover:border-goldAccent cursor-pointer"
         >
           <span>助教后台</span>
           <span
@@ -306,13 +306,6 @@
           <p id="receipt-summary" class="text-sm text-inkText leading-relaxed"></p>
           <div class="pt-1 flex flex-wrap items-center gap-3 text-xs text-mutedText">
             <span>提交后，请等待助教确认席位。</span>
-            <button
-              type="button"
-              onclick="switchView('admin')"
-              class="text-inkGreen font-semibold underline underline-offset-2 hover:text-warmGold cursor-pointer"
-            >
-              前往助教后台查看 →
-            </button>
           </div>
         </div>
 
@@ -808,6 +801,19 @@
     }
 
     /**
+     * Show or hide the admin tab button in the top bar.
+     */
+    function setAdminTabVisible(visible) {
+      const tabAdmin = document.getElementById('tab-admin');
+      if (!tabAdmin) return;
+      if (visible) {
+        tabAdmin.classList.remove('hidden');
+      } else {
+        tabAdmin.classList.add('hidden');
+      }
+    }
+
+    /**
      * Switch between 'form' and 'admin' views.
      */
     function switchView(viewName) {
@@ -817,6 +823,7 @@
       const tabAdmin = document.getElementById('tab-admin');
 
       if (viewName === 'admin') {
+        setAdminTabVisible(true);
         formView.classList.add('hidden');
         adminView.classList.remove('hidden');
 
@@ -1220,11 +1227,27 @@
       }
     }
 
-    // Initialize badge count and table on load
+    // Initialize badge count, table, and hidden admin tab state on load
     document.addEventListener('DOMContentLoaded', () => {
       const initial = loadRegistrations();
       updateBadgeCount(initial.length);
       renderAdminTable();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') {
+        setAdminTabVisible(true);
+        switchView('admin');
+      }
+    });
+
+    // Toggle admin tab visibility with Command+Shift+A (Mac) or Ctrl+Shift+A (Windows/Linux)
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        const tabAdmin = document.getElementById('tab-admin');
+        const isHidden = tabAdmin?.classList.contains('hidden');
+        setAdminTabVisible(Boolean(isHidden));
+      }
     });
   </script>
 </body>
